@@ -1,0 +1,45 @@
+NOTE: ChatGPT was used to answer these questions based on my graphs plotted.
+
+1. Why does zero-copy not always give the best throughput?
+Because zero-copy reduces CPU copying, but it adds other overheads, like:
+extra kernel bookkeeping (MSG_ZEROCOPY completion handling)
+page alignment + pinning type costs
+DMA + async completion overhead
+So if the message size is small, the “setup cost” matters more than the saved copy.
+In this case though, zero-copy still wins throughput at all tested sizes — but the reason it doesn’t explode upward is because it’s still limited by TCP + system overhead.
+
+2. Which cache level shows the most reduction in misses and why?
+LLC shows the most noticeable change, and it changes mainly because:
+Two-copy and one-copy keep touching CPU buffers → more LLC traffic
+Zero-copy uses DMA-like behavior, so CPU doesn’t repeatedly load/store the same payload in cache
+But on basis of observation in my data:
+Zero-copy has much higher LLC misses (10×)
+That happens because DMA transfers and page mapping behavior can cause cache invalidations / extra LLC events, even if CPU work reduces. So the “reduction” isn’t for zero-copy — it’s mostly between A1 vs A2, while A3 behaves differently.
+
+3. How does thread count interact with cache contention?
+As threads increase, cache contention increases because:
+more threads touch memory at the same time
+shared LLC gets polluted faster
+more coherence traffic happens
+A1 latency rises and peaks at 4 threads
+A2 latency is consistently high
+A3 stays flat (~58 µs) even at 8 threads 
+More threads hurt A1/A2 due to contention and kernel overhead,
+but A3 scales better because it reduces CPU copying work and avoids stressing caches the same way.
+
+4. At what message size does one-copy outperform two-copy on your system?
+Based on throughput graph , None — A2 does not beat A1 at any message size in this experiment.
+
+5. At what message size does zero-copy outperform two-copy on your system?
+From the throughput table:
+256B: A3 = 0.62 Gbps, A1 = 0.40 Gbps
+16384B: A3 = 0.58 Gbps, A1 = 0.46 Gbps 
+Zero-copy outperforms two-copy at all message sizes tested, starting from 256 bytes.
+
+6. Identify one unexpected result and explain it using OS or hardware concepts.
+Zero-copy (A3) has 10× higher LLC cache misses but still has the best throughput and CPU efficiency. 
+Explanation:
+Zero-copy uses mechanisms where data transfer is handled more by DMA / kernel-managed mapping, not by CPU copying.
+So even if the cache miss counter increases (LLC events), the CPU is not actually stalled doing heavy memcpy work.
+
+

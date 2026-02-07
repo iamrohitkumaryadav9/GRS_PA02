@@ -1,0 +1,11 @@
+# started on Fri Feb  6 16:53:07 2026
+
+13875613320,,cpu_atom/cycles/,3392570,0.00,,
+17130234035,,cpu_core/cycles/,4212162026,99.00,,
+13389254598,,cpu_atom/instructions/,3392570,0.00,0.96,insn per cycle
+23266609700,,cpu_core/instructions/,4212162026,99.00,1.36,insn per cycle
+483588,,context-switches,4215554596,100.00,,
+17663337,,cpu_atom/cache-misses/,3392570,0.00,,
+167558,,cpu_core/cache-misses/,4212162026,99.00,,
+<not supported>,,cpu_atom/L1-dcache-load-misses/,0,100.00,,
+184291737,,cpu_core/L1-dcache-load-misses/,4212162026,99.00,,
